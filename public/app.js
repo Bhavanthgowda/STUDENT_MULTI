@@ -1,10 +1,22 @@
-
 const API = window.location.origin + "/api";
 
 let token = "";
 let currentUser = null;
 let currentStudents = [];
 let editingStudentId = null;
+
+const BRANCH_SUBJECTS = {
+    CSE: ["Python Programming", "Database Management Systems", "Computer Networks", "Operating Systems"],
+    ECE: ["Digital Electronics", "Signals and Systems", "Analog Electronics", "Communication Systems"],
+    EEE: ["Electrical Machines", "Power Systems", "Control Systems", "Power Electronics"],
+    CV: ["Structural Engineering", "Geotechnical Engineering", "Transportation Engineering", "Environmental Engineering"],
+    MECH: ["Engineering Thermodynamics", "Fluid Mechanics", "Manufacturing Technology", "Machine Design"],
+    AIML: ["Python Programming", "Data Structures", "Artificial Intelligence", "Machine Learning"]
+};
+
+function getBranchSubjects(branch) {
+    return BRANCH_SUBJECTS[branch] || [];
+}
 
 const $ = id => document.getElementById(id);
 
@@ -285,304 +297,7 @@ async function loadTestResults() {
                 test.status === "passed").length
         );
         const failed = Number(
-            report.failed ??
-            tests.filter(test => test.status === "FAIL" ||
-                test.status === "failed").length
-        );
-
-        const completed = passed + failed;
-        const rate = total ? ((passed / total) * 100).toFixed(1) : "0";
-
-        $("totalTests").textContent = total;
-        $("passedTests").textContent = passed;
-        $("failedTests").textContent = failed;
-        $("successRate").textContent = rate + "%";
-
-        $("progressText").textContent = `${completed} / ${total} completed`;
-
-        $("testProgressBar").style.width =
-            (total ? Math.min((completed / total) * 100, 100) : 0) + "%";
-
-        const tbody = $("testResultsBody");
-        tbody.innerHTML = "";
-
-        if (!tests.length) {
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="6" class="empty-message">
-                        No test results available. Run the Newman test collection.
-                    </td>
-                </tr>
-            `;
-        }
-
-        tests.forEach((test, index) => {
-            const status = String(test.status || "PENDING").toUpperCase();
-            const isPass = status === "PASS" || status === "PASSED";
-
-            const row = document.createElement("tr");
-
-            const values = [
-                test.number ?? index + 1,
-                test.name ?? test.title ?? "Unnamed test",
-                test.endpoint ?? test.url ?? "-",
-                test.expected ?? "-",
-                test.actual ?? "-",
-                status
-            ];
-
-            values.forEach((value, cellIndex) => {
-                const cell = document.createElement("td");
-
-                if (cellIndex === 5) {
-                    const badge = document.createElement("span");
-                    badge.className = `test-status ${isPass ? "pass" : "fail"}`;
-                    badge.textContent = status;
-                    cell.appendChild(badge);
-                } else {
-                    cell.textContent = String(value);
-                }
-
-                row.appendChild(cell);
-            });
-
-            tbody.appendChild(row);
-        });
-
-        $("testReportMessage").textContent =
-            report.generatedAt
-                ? "Last report generated: " + new Date(report.generatedAt).toLocaleString()
-                : "Latest available automated test report.";
-
-    } catch (error) {
-        $("testReportMessage").textContent =
-            "Unable to load test results: " + error.message;
-    }
-}
-
-// --------------------------------------------------
-// PRODUCTION LOGIN
-// --------------------------------------------------
-
-$("loginForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const role = $("loginRole").value;
-    const username = $("loginUsername").value.trim();
-    const password = $("loginPassword").value;
-
-    try {
-        const result = await apiRequest("/auth/login", {
-            method: "POST",
-            body: JSON.stringify({
-                username,
-                password,
-                role
-            })
-        });
-
-        token = result.token;
-        currentUser = result.user;
-
-        $("loginForm").reset();
-        $("loginMessage").textContent = "";
-
-        $("loginForm").parentElement.classList.add("hidden");
-        $("logoutButton").classList.remove("hidden");
-
-        if (role === "admin") {
-            $("adminDashboard").classList.remove("hidden");
-            await loadAdminDashboard();
-        } else {
-            $("studentDashboard").classList.remove("hidden");
-            await loadStudentDashboard();
-        }
-
-    } catch (error) {
-        showMessage("loginMessage", error.message);
-    }
-});
-
-// --------------------------------------------------
-// LOGOUT
-// --------------------------------------------------
-
-$("logoutButton").addEventListener("click", () => {
-    token = "";
-    currentUser = null;
-    currentStudents = [];
-    editingStudentId = null;
-
-    hideDashboards();
-
-    $("loginForm").parentElement.classList.remove("hidden");
-    $("adminContent").innerHTML = "";
-    $("studentContent").innerHTML = "";
-    $("loginMessage").textContent = "";
-});
-
-// --------------------------------------------------
-// ADMIN DASHBOARD
-// --------------------------------------------------
-
-async function loadAdminDashboard() {
-    const students = await apiRequest("/students");
-    currentStudents = students;
-
-    const analytics = await apiRequest("/analytics");
-
-    $("adminTotalStudents").textContent = analytics.totalStudents;
-    $("adminCriticalStudents").textContent = analytics.criticalCount;
-
-    showStudentList();
-}
-
-function showAddStudentForm(student = null) {
-    editingStudentId = student ? student.id : null;
-
-    const subjects = student?.subjects || [
-        { name: "Subject 1", marks: 0 },
-        { name: "Subject 2", marks: 0 },
-        { name: "Subject 3", marks: 0 },
-        { name: "Subject 4", marks: 0 }
-    ];
-
-    $("adminContent").innerHTML = `
-        <div class="content-panel">
-            <h3>${student ? "Edit Student" : "Add New Student"}</h3>
-
-            <form id="studentForm">
-                <div class="form-grid">
-
-                    <div>
-                        <label>Student Name</label>
-                        <input id="studentName" required
-                            value="${escapeHTML(student?.name || "")}">
-                    </div>
-
-                    <div>
-                        <label>USN</label>
-                        <input id="studentUSN" maxlength="10" required
-                            value="${escapeHTML(student?.usn || "")}">
-                    </div>
-
-                    <div>
-                        <label>Department</label>
-                        <select id="studentDepartment" required>
-                            ${["CSE", "ECE", "EEE", "CV", "MECH", "AIML"].map(d =>
-                                `<option value="${d}" ${student?.department === d ? "selected" : ""}>${d}</option>`
-                            ).join("")}
-                        </select>
-                    </div>
-
-                    <div>
-                        <label>Phone Number</label>
-                        <input id="studentPhone" maxlength="10" required
-                            value="${escapeHTML(student?.phone || "")}">
-                    </div>
-
-                    <div>
-                        <label>Date of Birth</label>
-                        <input id="studentDOB" type="date" required
-                            value="${escapeHTML(student?.dob || "")}">
-                    </div>
-
-                    <div>
-                        <label>Email</label>
-                        <input id="studentEmail" type="email"
-                            value="${escapeHTML(student?.email || "")}">
-                    </div>
-
-                    <div>
-                        <label>Address</label>
-                        <input id="studentAddress"
-                            value="${escapeHTML(student?.address || "")}">
-                    </div>
-
-                    <div>
-                        <label>Attendance (out of 50)</label>
-                        <input id="studentAttendance" type="number"
-                            min="0" max="50" required
-                            value="${student?.attendance ?? 0}">
-                    </div>
-
-                </div>
-
-                <h3 style="margin-top:25px">Subject Marks</h3>
-
-                <div class="form-grid">
-                    ${subjects.map((subject, index) => `
-                        <div>
-                            <label>Subject ${index + 1} Name</label>
-                            <input id="subjectName${index}" required
-                                value="${escapeHTML(subject.name)}">
-                        </div>
-                        <div>
-                            <label>Subject ${index + 1} Marks</label>
-                            <input id="subjectMarks${index}" type="number"
-                                min="0" max="100" required
-                                value="${subject.marks}">
-                        </div>
-                    `).join("")}
-                </div>
-
-                ${student ? "" : `
-                    <p class="message-text">
-                        Default student password: 1234
-                    </p>
-                `}
-
-                <div class="form-actions">
-                    <button class="primary-button" type="submit">
-                        ${student ? "Update Student" : "Add Student"}
-                    </button>
-                    <button class="secondary-button" type="button"
-                        id="cancelStudentForm">
-                        Cancel
-                    </button>
-                </div>
-
-                <p id="studentFormMessage" class="message-text"></p>
-            </form>
-        </div>
-    `;
-
-    $("studentForm").addEventListener("submit", saveStudent);
-    $("cancelStudentForm").addEventListener("click", showStudentList);
-}
-
-async function saveStudent(event) {
-    event.preventDefault();
-
-    const subjects = [0, 1, 2, 3].map(index => ({
-        name: $(`subjectName${index}`).value.trim(),
-        marks: Number($(`subjectMarks${index}`).value)
-    }));
-
-    const student = {
-        name: $("studentName").value.trim(),
-        usn: $("studentUSN").value.trim().toUpperCase(),
-        department: $("studentDepartment").value,
-        phone: $("studentPhone").value.trim(),
-        dob: $("studentDOB").value,
-        email: $("studentEmail").value.trim(),
-        address: $("studentAddress").value.trim(),
-        attendance: Number($("studentAttendance").value),
-        subjects
-    };
-
-    try {
-        if (editingStudentId) {
-            await apiRequest(`/students/${editingStudentId}`, {
-                method: "PUT",
-                body: JSON.stringify(student)
-            });
-        } else {
-            await apiRequest("/students", {
-                method: "POST",
-                body: JSON.stringify(student)
-            });
-        }
+                    }
 
         editingStudentId = null;
         await loadAdminDashboard();
@@ -708,6 +423,11 @@ async function filterStudentList() {
                 showAddStudentForm(student);
             });
 
+            const reportButton = document.createElement("button");
+            reportButton.className = "action-button";
+            reportButton.textContent = "Report";
+            reportButton.addEventListener("click", () => showIndividualReport(student.id));
+
             const deleteButton = document.createElement("button");
             deleteButton.className = "action-button delete-button";
             deleteButton.textContent = "Delete";
@@ -715,7 +435,7 @@ async function filterStudentList() {
                 deleteStudent(student.id);
             });
 
-            actionCell.append(editButton, deleteButton);
+            actionCell.append(editButton, reportButton, deleteButton);
             row.appendChild(actionCell);
 
             tbody.appendChild(row);
@@ -725,6 +445,82 @@ async function filterStudentList() {
         $("studentTableBody").innerHTML = `
             <tr><td colspan="7">${escapeHTML(error.message)}</td></tr>
         `;
+    }
+}
+
+async function showIndividualReport(id) {
+    try {
+        const result = await apiRequest(`/students/${id}/report`);
+        const report = result.report;
+        const student = report.student;
+
+        $("adminContent").innerHTML = `
+            <div class="content-panel">
+                <div class="section-heading">
+                    <div>
+                        <h3>Individual Student Performance Report</h3>
+                        <p>${escapeHTML(student.name)} | ${escapeHTML(student.usn)} | ${escapeHTML(student.department)}</p>
+                    </div>
+                    <button class="secondary-button" id="backToStudentList">Back to Students</button>
+                </div>
+                <div class="dashboard-cards">
+                    <div class="dashboard-card"><span>Total Marks</span><h2>${report.totalMarks}/${report.maximumMarks}</h2></div>
+                    <div class="dashboard-card"><span>Average</span><h2>${report.average}%</h2></div>
+                    <div class="dashboard-card"><span>Attendance</span><h2>${report.attendancePercentage}%</h2></div>
+                    <div class="dashboard-card"><span>Performance</span><h2>${escapeHTML(report.performanceLevel)}</h2></div>
+                </div>
+                <h3>Subject-wise Analysis</h3>
+                <div class="table-container"><table><thead><tr><th>Subject</th><th>Marks</th><th>Performance</th></tr></thead><tbody>
+                    ${report.subjects.map(subject => `<tr><td>${escapeHTML(subject.name)}</td><td>${subject.marks}/100</td><td>${subject.marks >= 75 ? "Strong" : subject.marks < 40 ? "Needs Improvement" : "Satisfactory"}</td></tr>`).join("")}
+                </tbody></table></div>
+                <div class="profile-grid" style="margin-top:18px">
+                    <div class="profile-item"><span>Strengths</span><strong>${escapeHTML(report.strengths.join(", ") || "Not identified")}</strong></div>
+                    <div class="profile-item"><span>Weak Subjects</span><strong>${escapeHTML(report.weakSubjects.join(", ") || "None")}</strong></div>
+                    <div class="profile-item"><span>Critical Status</span><strong class="${report.critical ? "critical-highlight" : "attendance-highlight"}">${report.critical ? "Needs Attention" : "Normal"}</strong></div>
+                    <div class="profile-item"><span>Critical Reasons</span><strong>${escapeHTML(report.criticalReasons.join(", ") || "None")}</strong></div>
+                </div>
+                <h3 style="margin-top:20px">Improvement Suggestions</h3>
+                <ul>${report.suggestions.map(item => `<li>${escapeHTML(item)}</li>`).join("")}</ul>
+                <div class="form-actions">
+                    <button class="primary-button" id="downloadStudentReport">Download PDF Report</button>
+                    <button class="secondary-button" id="shareStudentReport">Share via WhatsApp</button>
+                </div>
+                <p id="reportActionMessage" class="message-text"></p>
+            </div>
+        `;
+
+        $("backToStudentList").addEventListener("click", showStudentList);
+        $("downloadStudentReport").addEventListener("click", async () => {
+            try {
+                const response = await fetch(API + `/students/${id}/report/pdf`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (!response.ok) throw new Error("Unable to generate PDF report");
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = `Student_Report_${student.usn}.pdf`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(url);
+                showMessage("reportActionMessage", "PDF report downloaded.", true);
+            } catch (error) {
+                showMessage("reportActionMessage", error.message);
+            }
+        });
+        $("shareStudentReport").addEventListener("click", async () => {
+            try {
+                const result = await apiRequest(`/students/${id}/report/whatsapp`);
+                window.open(result.whatsappUrl, "_blank", "noopener,noreferrer");
+                showMessage("reportActionMessage", "WhatsApp opened with the report summary. Review and press Send.", true);
+            } catch (error) {
+                showMessage("reportActionMessage", error.message);
+            }
+        });
+    } catch (error) {
+        $("adminContent").innerHTML = `<p class="message-text">${escapeHTML(error.message)}</p>`;
     }
 }
 
@@ -776,8 +572,15 @@ async function showAnalytics() {
             </div>
 
             <div class="content-panel">
-                <h3>Top Performers</h3>
+                <h3>Top Performers - Overall</h3>
                 ${createAnalyticsTable(analytics.toppers)}
+            </div>
+
+            <div class="content-panel">
+                <h3>Branch-wise Toppers</h3>
+                <div class="table-container"><table><thead><tr><th>Department</th><th>Topper</th><th>USN</th><th>Average</th></tr></thead><tbody>
+                    ${(analytics.departmentToppers || []).map(item => `<tr><td>${escapeHTML(item.department)}</td><td>${item.topper ? escapeHTML(item.topper.name) : "No students"}</td><td>${item.topper ? escapeHTML(item.topper.usn) : "-"}</td><td>${item.topper ? item.topper.average + "%" : "-"}</td></tr>`).join("")}
+                </tbody></table></div>
             </div>
 
             <div class="content-panel">
@@ -791,7 +594,6 @@ async function showAnalytics() {
             `<p class="message-text">${escapeHTML(error.message)}</p>`;
     }
 }
-
 function createAnalyticsTable(students) {
     if (!students.length) {
         return "<p>No records available.</p>";
@@ -908,6 +710,17 @@ async function loadStudentDashboard() {
                     <strong>${student.average}%</strong>
                 </div>
             </div>
+        </div>
+
+        <div class="content-panel">
+            <h3>Individual Performance Analysis</h3>
+            <div class="profile-grid">
+                <div class="profile-item"><span>Performance Level</span><strong>${escapeHTML(student.performanceLevel || "Not available")}</strong></div>
+                <div class="profile-item"><span>Strengths</span><strong>${escapeHTML((student.strengths || []).join(", ") || "Not identified")}</strong></div>
+                <div class="profile-item"><span>Weak Subjects</span><strong>${escapeHTML((student.weakSubjects || []).join(", ") || "None")}</strong></div>
+            </div>
+            <h4>Suggestions</h4>
+            <ul>${(student.suggestions || []).map(item => `<li>${escapeHTML(item)}</li>`).join("")}</ul>
         </div>
 
         <div class="content-panel">
@@ -1029,7 +842,6 @@ async function changePassword(event) {
         showMessage("passwordMessage", error.message);
     }
 }
-
 // --------------------------------------------------
 // BUTTON EVENTS
 // --------------------------------------------------
