@@ -3,7 +3,7 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = 'student-management'
+        IMAGE_NAME = 'student-management:latest'
         NETWORK_NAME = 'student-management-network'
     }
 
@@ -15,107 +15,101 @@ pipeline {
             }
         }
 
+        stage('Install Dependencies') {
+            steps {
+                bat 'npm install'
+            }
+        }
+
         stage('Build Docker Image') {
             steps {
-                script {
-                    sh 'docker build -t student-management:latest .'
-                }
+                bat 'docker build -t %IMAGE_NAME% .'
             }
         }
 
         stage('Create Docker Network') {
             steps {
-                sh '''
-                    docker network inspect ${NETWORK_NAME} >/dev/null 2>&1 ||
-                    docker network create ${NETWORK_NAME}
+                bat '''
+                    docker network inspect %NETWORK_NAME% >NUL 2>&1
+                    IF ERRORLEVEL 1 docker network create %NETWORK_NAME%
                 '''
             }
         }
 
         stage('Deploy DEV') {
             steps {
-                sh '''
-                    docker rm -f student-dev || true
+                bat '''
+                    docker rm -f student-dev 2>NUL
 
-                    docker run -d \
-                      --name student-dev \
-                      --network ${NETWORK_NAME} \
-                      -p 3001:3000 \
-                      -e NODE_ENV=development \
-                      -e PORT=3000 \
-                      -e JWT_SECRET=dev_student_secret \
-                      ${IMAGE_NAME}:latest
+                    docker run -d ^
+                      --name student-dev ^
+                      --network %NETWORK_NAME% ^
+                      -p 3001:3000 ^
+                      -v student-dev-data:/app/data ^
+                      -e NODE_ENV=development ^
+                      -e PORT=3000 ^
+                      -e JWT_SECRET=dev_student_secret ^
+                      %IMAGE_NAME%
 
-                    sleep 5
-                    curl --fail http://localhost:3001/api/health
+                    timeout /t 5 /nobreak
+                    curl.exe --fail http://localhost:3001/api/health
                 '''
             }
         }
 
         stage('Deploy TEST') {
             steps {
-                sh '''
-                    docker rm -f student-test || true
+                bat '''
+                    docker rm -f student-test 2>NUL
 
-                    docker run -d \
-                      --name student-test \
-                      --network ${NETWORK_NAME} \
-                      -p 3002:3000 \
-                      -e NODE_ENV=test \
-                      -e PORT=3000 \
-                      -e JWT_SECRET=test_student_secret \
-                      ${IMAGE_NAME}:latest
+                    docker run -d ^
+                      --name student-test ^
+                      --network %NETWORK_NAME% ^
+                      -p 3002:3000 ^
+                      -v student-test-data:/app/data ^
+                      -e NODE_ENV=test ^
+                      -e PORT=3000 ^
+                      -e JWT_SECRET=test_student_secret ^
+                      %IMAGE_NAME%
 
-                    sleep 5
-                    curl --fail http://localhost:3002/api/health
+                    timeout /t 5 /nobreak
+                    curl.exe --fail http://localhost:3002/api/health
 
-                    mkdir -p test-results
+                    if not exist test-results mkdir test-results
                 '''
             }
         }
 
         stage('Newman API Testing') {
             steps {
-                sh '''
-                    docker run --rm \
-                      --network ${NETWORK_NAME} \
-                      -v "$WORKSPACE:/workspace" \
-                      -w /workspace \
-                      node:20-alpine \
-                      sh -c "npm install --no-save newman && \
-                      mkdir -p test-results && \
-                      npx newman run tests/Student-API-Tests.json \
-                      --env-var baseUrl=http://student-test:3000 \
-                      --reporters cli,json \
-                      --reporter-json-export test-results/newman-results.json"
-                '''
+                bat 'npm test'
             }
         }
 
         stage('Generate Test Dashboard Report') {
             steps {
-                sh '''
-                    node scripts/newman-report.js
-                '''
+                bat 'npm run generate-report'
+                bat 'docker cp data/test-report.json student-test:/app/data/test-report.json'
             }
         }
 
         stage('Deploy PROD') {
             steps {
-                sh '''
-                    docker rm -f student-prod || true
+                bat '''
+                    docker rm -f student-prod 2>NUL
 
-                    docker run -d \
-                      --name student-prod \
-                      --network ${NETWORK_NAME} \
-                      -p 3003:3000 \
-                      -e NODE_ENV=production \
-                      -e PORT=3000 \
-                      -e JWT_SECRET=prod_student_secret \
-                      ${IMAGE_NAME}:latest
+                    docker run -d ^
+                      --name student-prod ^
+                      --network %NETWORK_NAME% ^
+                      -p 3003:3000 ^
+                      -v student-prod-data:/app/data ^
+                      -e NODE_ENV=production ^
+                      -e PORT=3000 ^
+                      -e JWT_SECRET=prod_student_secret ^
+                      %IMAGE_NAME%
 
-                    sleep 5
-                    curl --fail http://localhost:3003/api/health
+                    timeout /t 5 /nobreak
+                    curl.exe --fail http://localhost:3003/api/health
                 '''
             }
         }
@@ -123,11 +117,11 @@ pipeline {
 
     post {
         success {
-            echo 'SUCCESS: All tests passed. Production deployment completed.'
+            echo 'SUCCESS: Newman tests passed and PROD deployment completed.'
         }
 
         failure {
-            echo 'FAILURE: Pipeline stopped. Check the failed stage and test report.'
+            echo 'FAILURE: Pipeline stopped. PROD deployment was not completed if an earlier stage failed.'
         }
 
         always {
