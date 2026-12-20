@@ -1,10 +1,16 @@
-FROM node:22-alpine
+
+FROM node:20-alpine
+
 WORKDIR /app
+
 COPY package*.json ./
-RUN npm install --omit=optional
+
+RUN npm install --omit=dev
+
 COPY . .
-RUN mkdir -p data test-results && chown -R node:node /app
-USER node
-ENV PORT=3000
+
+RUN mkdir -p data
+
 EXPOSE 3000
+
 CMD ["npm", "start"]
