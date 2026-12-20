@@ -1,0 +1,32 @@
+
+services:
+  dev:
+    build: .
+    container_name: student-dev
+    ports:
+      - "3001:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      JWT_SECRET: dev_student_secret
+
+  test:
+    build: .
+    container_name: student-test
+    ports:
+      - "3002:3000"
+    environment:
+      NODE_ENV: test
+      PORT: 3000
+      JWT_SECRET: test_student_secret
+
+  prod:
+    build: .
+    container_name: student-prod
+    ports:
+      - "3003:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      JWT_SECRET: prod_student_secret
+    restart: unless-stopped
