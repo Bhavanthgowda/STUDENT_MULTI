@@ -57,7 +57,7 @@ pipeline {
             }
         }
 
-        stage('Deploy TEST') {
+        
             
            
 stage('Deploy TEST') {
