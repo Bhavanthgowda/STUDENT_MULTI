@@ -1,7 +1,335 @@
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>VVCE Student Management System</title><link rel="stylesheet" href="styles.css"></head>
-<body><header class="topbar"><div class="brand"><span class="brand-mark">V</span><div><strong>VVCE</strong><small>STUDENT MANAGEMENT SYSTEM</small></div></div><div id="envBadge" class="env-badge">ENVIRONMENT</div></header>
-<main id="loginView" class="login-layout"><section class="welcome-panel"><div class="eyebrow">VIDYAVARDHAKA COLLEGE OF ENGINEERING</div><h1>Student Data<br><span>Management System</span></h1><p>A central place to manage student profiles, academic performance and attendance.</p><div class="welcome-stats"><div><b>06</b><small>Departments</small></div><div><b>04</b><small>Subjects each</small></div><div><b>50</b><small>Max classes</small></div></div></section>
-<section class="login-card"><div class="card-heading"><span class="eyebrow">WELCOME BACK</span><h2>Sign in to continue</h2><p>Choose your account type.</p></div><div class="role-switch"><button class="role-btn active" data-role="admin">Admin</button><button class="role-btn" data-role="student">Student</button></div><form id="loginForm"><label id="usernameLabel" for="loginUsername">Admin username</label><input id="loginUsername" autocomplete="username" placeholder="Enter admin username" required><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" required><button class="primary-btn full" type="submit">Sign in <span>→</span></button><p id="loginMessage" class="message"></p></form><p class="login-hint">Demo admin: <b>admin</b> / <b>Admin@123</b></p></section></main>
-<main id="dashboardView" class="dashboard hidden"><aside class="sidebar"><div class="side-user"><div class="avatar" id="sideAvatar">A</div><div><b id="sideName">Admin</b><small id="sideRole">Administrator</small></div></div><nav id="adminNav"><button class="nav-btn active" data-page="overview">▦ &nbsp; Overview</button><button class="nav-btn" data-page="students">☷ &nbsp; Student records</button><button class="nav-btn" data-page="add">＋ &nbsp; Add student</button><button class="nav-btn" data-page="critical">⚠ &nbsp; Critical students</button><button class="nav-btn" data-page="top">★ &nbsp; Top performers</button></nav><nav id="studentNav" class="hidden"><button class="nav-btn active" data-page="myprofile">◉ &nbsp; My profile</button></nav><button id="logoutBtn" class="logout-btn">↪ &nbsp; Logout</button></aside>
-<section class="main-content"><div class="page-top"><div><div class="eyebrow" id="pageEyebrow">ADMINISTRATION</div><h1 id="pageTitle">Overview</h1></div><span class="role-pill" id="rolePill">ADMIN</span></div><div id="pageContent"></div></section></main><div id="toast" class="toast"></div><script src="app.js"></script></body></html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Data Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <header class="main-header">
+        <div class="brand">
+            <div class="brand-logo">SD</div>
+            <div>
+                <h1>Student Data Management</h1>
+                <p>Academic Performance & Records Portal</p>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <span id="environmentBadge" class="environment-badge">
+                Loading Environment
+            </span>
+            <button id="logoutButton" class="logout-button hidden">
+                Logout
+            </button>
+        </div>
+    </header>
+
+    <main class="main-container">
+
+        <!-- ENVIRONMENT INFORMATION -->
+        <section class="welcome-section">
+            <div>
+                <p class="eyebrow">STUDENT MANAGEMENT SYSTEM</p>
+                <h2 id="pageHeading">Welcome</h2>
+                <p id="pageDescription">
+                    Manage student records and academic performance.
+                </p>
+            </div>
+        </section>
+
+        <!-- DEVELOPMENT PREVIEW -->
+        <section id="devSection" class="environment-section hidden">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Development Preview</h2>
+                    <p>Preview the latest student management features.</p>
+                </div>
+                <span class="status-label">PREVIEW MODE</span>
+            </div>
+
+            <div class="preview-notice">
+                <strong>Development Environment</strong>
+                <p>
+                    This environment is for interface and feature preview only.
+                    Login, database operations and actual record management
+                    are disabled.
+                </p>
+            </div>
+
+            <div class="preview-grid">
+
+                <article class="preview-card">
+                    <div class="preview-icon student-icon">S</div>
+                    <h3>Student Interface</h3>
+                    <p>
+                        Preview student profile, marks, attendance and
+                        academic performance screens.
+                    </p>
+                    <button class="primary-button" id="studentPreviewButton">
+                        View Student Preview
+                    </button>
+                </article>
+
+                <article class="preview-card">
+                    <div class="preview-icon admin-icon">A</div>
+                    <h3>Admin Interface</h3>
+                    <p>
+                        Preview student records, department management,
+                        analytics and performance screens.
+                    </p>
+                    <button class="primary-button" id="adminPreviewButton">
+                        View Admin Preview
+                    </button>
+                </article>
+
+            </div>
+
+            <div id="previewContent" class="preview-content hidden">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="previewTitle">Interface Preview</h2>
+                        <p id="previewSubtitle">Development feature preview</p>
+                    </div>
+                    <button id="closePreviewButton" class="secondary-button">
+                        Back
+                    </button>
+                </div>
+
+                <div id="previewBody"></div>
+            </div>
+
+        </section>
+
+        <!-- TEST ENVIRONMENT -->
+        <section id="testSection" class="environment-section hidden">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Automated Testing Dashboard</h2>
+                    <p>API testing results generated through Newman.</p>
+                </div>
+                <span class="status-label">TEST ENVIRONMENT</span>
+            </div>
+
+            <div class="test-notice">
+                <strong>Automated Test Execution</strong>
+                <p>
+                    This dashboard displays the results of automated
+                    API tests. It does not provide admin or student login.
+                </p>
+            </div>
+
+            <div class="test-summary-grid">
+
+                <div class="summary-card">
+                    <span>Total Tests</span>
+                    <h2 id="totalTests">0</h2>
+                </div>
+
+                <div class="summary-card passed-card">
+                    <span>Passed</span>
+                    <h2 id="passedTests">0</h2>
+                </div>
+
+                <div class="summary-card failed-card">
+                    <span>Failed</span>
+                    <h2 id="failedTests">0</h2>
+                </div>
+
+                <div class="summary-card">
+                    <span>Success Rate</span>
+                    <h2 id="successRate">0%</h2>
+                </div>
+
+            </div>
+
+            <div class="test-progress-section">
+                <div class="progress-heading">
+                    <strong>Test Execution Progress</strong>
+                    <span id="progressText">0 / 0 completed</span>
+                </div>
+                <div class="progress-track">
+                    <div id="testProgressBar" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="test-table-section">
+                <div class="section-heading">
+                    <div>
+                        <h3>Test Case Results</h3>
+                        <p>Individual automated API test results</p>
+                    </div>
+                    <button id="refreshTestsButton" class="secondary-button">
+                        Refresh Results
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Test No.</th>
+                                <th>Test Case</th>
+                                <th>API Endpoint</th>
+                                <th>Expected Result</th>
+                                <th>Actual Result</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="testResultsBody">
+                            <tr>
+                                <td colspan="6" class="empty-message">
+                                    Waiting for automated test results...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <p id="testReportMessage" class="message-text"></p>
+
+        </section>
+
+        <!-- PRODUCTION LOGIN -->
+        <section id="prodSection" class="environment-section hidden">
+
+            <div class="login-layout">
+
+                <div class="login-information">
+                    <p class="eyebrow">PRODUCTION ENVIRONMENT</p>
+                    <h2>Student Academic Portal</h2>
+                    <p>
+                        A centralised platform to manage student information,
+                        academic marks, attendance and performance.
+                    </p>
+
+                    <div class="feature-list">
+                        <div>✓ Student record management</div>
+                        <div>✓ Academic performance tracking</div>
+                        <div>✓ Attendance monitoring</div>
+                        <div>✓ Department-wise analytics</div>
+                    </div>
+                </div>
+
+                <div class="login-card">
+
+                    <h2>Welcome Back</h2>
+                    <p>Login to access your account.</p>
+
+                    <form id="loginForm">
+
+                        <label for="loginRole">Login As</label>
+                        <select id="loginRole" required>
+                            <option value="admin">Admin</option>
+                            <option value="student">Student</option>
+                        </select>
+
+                        <label for="loginUsername">Username / USN</label>
+                        <input
+                            type="text"
+                            id="loginUsername"
+                            placeholder="Enter username or USN"
+                            required
+                        >
+
+                        <label for="loginPassword">Password</label>
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            placeholder="Enter password"
+                            required
+                        >
+
+                        <button type="submit" class="primary-button login-button">
+                            Login
+                        </button>
+
+                    </form>
+
+                    <p id="loginMessage" class="message-text"></p>
+
+                </div>
+
+            </div>
+
+            <!-- ADMIN DASHBOARD -->
+            <section id="adminDashboard" class="dashboard-section hidden">
+
+                <div class="dashboard-heading">
+                    <div>
+                        <p class="eyebrow">ADMINISTRATION</p>
+                        <h2>Admin Dashboard</h2>
+                        <p>Manage student records and academic performance.</p>
+                    </div>
+                    <span class="role-label">ADMIN</span>
+                </div>
+
+                <div class="dashboard-cards">
+                    <div class="dashboard-card">
+                        <span>Total Students</span>
+                        <h2 id="adminTotalStudents">0</h2>
+                    </div>
+                    <div class="dashboard-card">
+                        <span>Critical Students</span>
+                        <h2 id="adminCriticalStudents">0</h2>
+                    </div>
+                    <div class="dashboard-card">
+                        <span>Departments</span>
+                        <h2>6</h2>
+                    </div>
+                </div>
+
+                <div class="admin-actions">
+                    <button class="primary-button" id="showAddStudentButton">
+                        Add Student
+                    </button>
+                    <button class="secondary-button" id="showStudentListButton">
+                        View Students
+                    </button>
+                    <button class="secondary-button" id="showAnalyticsButton">
+                        Performance Analytics
+                    </button>
+                </div>
+
+                <div id="adminContent"></div>
+
+            </section>
+
+            <!-- STUDENT DASHBOARD -->
+            <section id="studentDashboard" class="dashboard-section hidden">
+
+                <div class="dashboard-heading">
+                    <div>
+                        <p class="eyebrow">STUDENT PORTAL</p>
+                        <h2 id="studentWelcome">Student Dashboard</h2>
+                        <p>View your academic information and attendance.</p>
+                    </div>
+                    <span class="role-label">STUDENT</span>
+                </div>
+
+                <div id="studentContent"></div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <footer class="main-footer">
+        <p>
+            Student Data Management System |
+            Multi-Environment Deployment
+        </p>
+    </footer>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
