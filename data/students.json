@@ -1,83 +1,104 @@
+
 [
   {
-    "name": "Bhavanth R",
-    "dob": "2007-05-07",
-    "gender": "Male",
-    "usn": "4VV24CS055",
-    "phone": "9986659933",
-    "email": "",
-    "course": "CSE",
-    "section": "A",
+    "id": "1001",
+    "name": "Rahul Kumar",
+    "usn": "4VV24CS001",
+    "department": "CSE",
+    "phone": "9876543210",
+    "dob": "2005-04-12",
+    "email": "rahul@example.com",
+    "address": "Mysuru",
     "subjects": [
       {
-        "name": "Programming",
-        "marks": 98
+        "name": "Python",
+        "marks": 85
       },
       {
-        "name": "Database Management Systems",
-        "marks": 95
+        "name": "DBMS",
+        "marks": 78
       },
       {
         "name": "Computer Networks",
-        "marks": 93
+        "marks": 82
       },
       {
         "name": "Operating Systems",
-        "marks": 79
+        "marks": 88
       }
     ],
-    "attendance": {
-      "attended": 19,
-      "total": 50
-    },
-    "id": "df1c2aba-fcda-44b6-8bd7-b6fd3136b1ec",
-    "passwordHash": "$2a$10$pqJmYsw8Q6AtI8NuuRt17e5Q.6KtKKPglIX/BleaJUfdVlyyEbsgi",
-    "createdAt": "2026-12-20T16:13:37.948Z"
+    "attendance": 45,
+    "password": "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"
   },
   {
-    "name": "Dhanush Gowda H",
-    "dob": "2005-11-22",
-    "gender": "Male",
-    "usn": "4VV24EC079",
-    "phone": "8898453678",
-    "email": "",
-    "course": "ECE",
-    "section": "A",
+    "id": "1002",
+    "name": "Ananya Sharma",
+    "usn": "4VV24CS002",
+    "department": "CSE",
+    "phone": "9876543211",
+    "dob": "2005-08-20",
+    "email": "ananya@example.com",
+    "address": "Mysuru",
+    "subjects": [
+      {
+        "name": "Python",
+        "marks": 92
+      },
+      {
+        "name": "DBMS",
+        "marks": 89
+      },
+      {
+        "name": "Computer Networks",
+        "marks": 95
+      },
+      {
+        "name": "Operating Systems",
+        "marks": 91
+      }
+    ],
+    "attendance": 48,
+    "password": "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"
+  },
+  {
+    "id": "1003",
+    "name": "Kiran Raj",
+    "usn": "4VV24EC003",
+    "department": "ECE",
+    "phone": "9876543212",
+    "dob": "2005-02-14",
+    "email": "kiran@example.com",
+    "address": "Mysuru",
     "subjects": [
       {
         "name": "Digital Electronics",
-        "marks": 98
+        "marks": 72
       },
       {
         "name": "Signals and Systems",
-        "marks": 98
-      },
-      {
-        "name": "Analog Circuits",
-        "marks": 75
+        "marks": 68
       },
       {
         "name": "Communication Systems",
-        "marks": 78
+        "marks": 75
+      },
+      {
+        "name": "Microprocessors",
+        "marks": 80
       }
     ],
-    "attendance": {
-      "attended": 46,
-      "total": 50
-    },
-    "id": "f2bc0c1d-debc-41bf-bdec-9ee18852acdf",
-    "passwordHash": "$2a$10$YEZAF0uSKZh2sKA.7RrRQeeugKAtHmiiQCyWYPpQGaWlhkzuvRCEK",
-    "createdAt": "2026-12-20T16:15:26.081Z"
+    "attendance": 40,
+    "password": "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"
   },
   {
-    "name": "Mohan",
-    "dob": "2005-12-05",
-    "gender": "Male",
-    "usn": "4VV24EE001",
-    "phone": "9987759933",
-    "email": "",
-    "course": "EEE",
-    "section": "A",
+    "id": "1004",
+    "name": "Sneha Gowda",
+    "usn": "4VV24EE004",
+    "department": "EEE",
+    "phone": "9876543213",
+    "dob": "2005-06-18",
+    "email": "sneha@example.com",
+    "address": "Mysuru",
     "subjects": [
       {
         "name": "Electrical Machines",
@@ -85,23 +106,48 @@
       },
       {
         "name": "Power Systems",
-        "marks": 23
+        "marks": 70
       },
       {
         "name": "Control Systems",
-        "marks": 11
+        "marks": 76
       },
       {
         "name": "Power Electronics",
-        "marks": 76
+        "marks": 73
       }
     ],
-    "attendance": {
-      "attended": 0,
-      "total": 50
-    },
-    "id": "db956eab-48e5-4232-a425-e55cc3b25cd9",
-    "passwordHash": "$2a$10$AuFqta6jyuhHqEx8PfuAeu5JMeLPzW/tSyU5xl2tQ/sInq97zbbHO",
-    "createdAt": "2026-12-20T16:16:37.668Z"
+    "attendance": 34,
+    "password": "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"
+  },
+  {
+    "id": "1005",
+    "name": "Arjun N",
+    "usn": "4VV24CV005",
+    "department": "CV",
+    "phone": "9876543214",
+    "dob": "2005-09-10",
+    "email": "arjun@example.com",
+    "address": "Mysuru",
+    "subjects": [
+      {
+        "name": "Structural Analysis",
+        "marks": 81
+      },
+      {
+        "name": "Concrete Technology",
+        "marks": 77
+      },
+      {
+        "name": "Surveying",
+        "marks": 84
+      },
+      {
+        "name": "Geotechnical Engineering",
+        "marks": 79
+      }
+    ],
+    "attendance": 46,
+    "password": "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"
   }
 ]
