@@ -51,7 +51,7 @@ pipeline {
                       -e JWT_SECRET=dev_student_secret ^
                       %IMAGE_NAME%
 
-                    timeout /t 5 /nobreak
+                    powershell -NoProfile -Command "Start-Sleep -Seconds 5"
                     curl.exe --fail http://localhost:3001/api/health
                 '''
             }
