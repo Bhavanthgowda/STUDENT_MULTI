@@ -2,7 +2,7 @@
 {
   "info": {
     "name": "Student Management Automated Test Suite",
-    "description": "Automated API testing for the Student Data Management System using Newman.",
+    "description": "Automated API testing for Student Data Management System using Newman.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -12,18 +12,16 @@
         "method": "GET",
         "url": "{{baseUrl}}/api/health"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Server responds successfully', function () { pm.response.to.have.status(200); });",
-              "pm.test('Health response is valid JSON', function () { pm.response.to.be.json; });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Server responds successfully', function () { pm.response.to.have.status(200); });",
+            "pm.test('Health response is valid JSON', function () { pm.response.to.be.json; });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     },
     {
       "name": "02 - Environment Check",
@@ -31,155 +29,129 @@
         "method": "GET",
         "url": "{{baseUrl}}/api/environment"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Environment endpoint responds successfully', function () { pm.response.to.have.status(200); });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Environment endpoint responds successfully', function () { pm.response.to.have.status(200); });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     },
     {
       "name": "03 - Admin Login",
       "request": {
         "method": "POST",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" }
-        ],
+        "header": [{"key": "Content-Type", "value": "application/json"}],
         "body": {
           "mode": "raw",
           "raw": "{\"username\":\"admin\",\"password\":\"admin123\",\"role\":\"admin\"}"
         },
         "url": "{{baseUrl}}/api/auth/login"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Admin login succeeds', function () { pm.response.to.have.status(200); });",
-              "const data = pm.response.json();",
-              "if (data.token) pm.collectionVariables.set('adminToken', data.token);",
-              "pm.test('Admin authentication token is returned', function () { pm.expect(data.token).to.be.a('string').and.not.empty; });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Admin login succeeds', function () { pm.response.to.have.status(200); });",
+            "const loginResponse = pm.response.json();",
+            "if (loginResponse.token) { pm.collectionVariables.set('adminToken', loginResponse.token); }",
+            "pm.test('Admin authentication token is returned', function () { pm.expect(loginResponse.token).to.be.a('string').and.not.empty; });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     },
     {
       "name": "04 - Invalid Login",
       "request": {
         "method": "POST",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" }
-        ],
+        "header": [{"key": "Content-Type", "value": "application/json"}],
         "body": {
           "mode": "raw",
           "raw": "{\"username\":\"wronguser\",\"password\":\"wrongpassword\",\"role\":\"admin\"}"
         },
         "url": "{{baseUrl}}/api/auth/login"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Invalid credentials are rejected', function () { pm.expect(pm.response.code).to.be.oneOf([400, 401, 403]); });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Invalid credentials are rejected', function () { pm.expect(pm.response.code).to.be.oneOf([400, 401, 403]); });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     },
     {
       "name": "05 - Get All Students",
       "request": {
         "method": "GET",
-        "header": [
-          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
-        ],
+        "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}],
         "url": "{{baseUrl}}/api/students"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Student list returns 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Student response contains a list', function () { const d = pm.response.json(); pm.expect(Array.isArray(d) || Array.isArray(d.students)).to.be.true; });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Student list returns 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Student response contains a list', function () { const responseData = pm.response.json(); pm.expect(Array.isArray(responseData) || Array.isArray(responseData.students)).to.be.true; });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     },
     {
       "name": "06 - Search Students",
       "request": {
         "method": "GET",
-        "header": [
-          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
-        ],
+        "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}],
         "url": "{{baseUrl}}/api/students?search=Rahul"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Student search responds successfully', function () { pm.response.to.have.status(200); });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Student search responds successfully', function () { pm.response.to.have.status(200); });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     },
     {
       "name": "07 - Department Filter",
       "request": {
         "method": "GET",
-        "header": [
-          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
-        ],
+        "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}],
         "url": "{{baseUrl}}/api/students?department=CSE"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Department filter responds successfully', function () { pm.response.to.have.status(200); });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Department filter responds successfully', function () { pm.response.to.have.status(200); });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     },
     {
       "name": "08 - Get Analytics",
       "request": {
         "method": "GET",
-        "header": [
-          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
-        ],
+        "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}],
         "url": "{{baseUrl}}/api/analytics"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Analytics endpoint responds successfully', function () { pm.response.to.have.status(200); });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Analytics endpoint responds successfully', function () { pm.response.to.have.status(200); });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     },
     {
       "name": "09 - Add New Student",
@@ -198,10 +170,10 @@
           "script": {
             "exec": [
               "pm.test('Student creation returns 201', function () { pm.response.to.have.status(201); });",
-              "const d = pm.response.json();",
-              "const student = d.student || d.data || d;",
-              "if (student.id) pm.collectionVariables.set('createdStudentId', student.id);",
-              "pm.test('Student creation returns a success response', function () { pm.expect(d).to.be.an('object'); });"
+              "const createResponse = pm.response.json();",
+              "const createdStudent = createResponse.student || createResponse.data || createResponse;",
+              "if (createdStudent.id !== undefined && createdStudent.id !== null) { pm.collectionVariables.set('createdStudentId', String(createdStudent.id)); }",
+              "pm.test('Created student ID is returned', function () { pm.expect(createdStudent.id).to.exist; });"
             ],
             "type": "text/javascript"
           }
@@ -210,12 +182,12 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{adminToken}}"}
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Test Student\",\n  \"usn\": \"{{newUSN}}\",\n  \"department\": \"CSE\",\n  \"dob\": \"2005-05-10\",\n  \"phone\": \"9876543210\",\n  \"email\": \"teststudent@example.com\",\n  \"address\": \"Mysuru\",\n  \"subjects\": [\n    { \"name\": \"Python\", \"marks\": 85 },\n    { \"name\": \"Java\", \"marks\": 78 },\n    { \"name\": \"DBMS\", \"marks\": 82 },\n    { \"name\": \"Computer Networks\", \"marks\": 88 }\n  ],\n  \"attendance\": 45,\n  \"password\": \"1234\"\n}"
+          "raw": "{\n  \"name\": \"Test Student\",\n  \"usn\": \"{{newUSN}}\",\n  \"department\": \"CSE\",\n  \"dob\": \"2005-05-10\",\n  \"phone\": \"9876543210\",\n  \"email\": \"teststudent@example.com\",\n  \"address\": \"Mysuru\",\n  \"subjects\": [\n    {\"name\": \"Python\", \"marks\": 85},\n    {\"name\": \"Java\", \"marks\": 78},\n    {\"name\": \"DBMS\", \"marks\": 82},\n    {\"name\": \"Computer Networks\", \"marks\": 88}\n  ],\n  \"attendance\": 45,\n  \"password\": \"1234\"\n}"
         },
         "url": "{{baseUrl}}/api/students"
       }
@@ -224,30 +196,26 @@
       "name": "10 - Get Created Student",
       "request": {
         "method": "GET",
-        "header": [
-          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
-        ],
+        "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}],
         "url": "{{baseUrl}}/api/students/{{createdStudentId}}"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Created student can be retrieved', function () { pm.response.to.have.status(200); });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Created student can be retrieved', function () { pm.response.to.have.status(200); });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     },
     {
       "name": "11 - Update Student",
       "request": {
         "method": "PUT",
         "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{adminToken}}"}
         ],
         "body": {
           "mode": "raw",
@@ -255,25 +223,23 @@
         },
         "url": "{{baseUrl}}/api/students/{{createdStudentId}}"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Student update succeeds', function () { pm.response.to.have.status(200); });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Student update succeeds', function () { pm.response.to.have.status(200); });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     },
     {
       "name": "12 - Reject Invalid Student",
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{adminToken}}"}
         ],
         "body": {
           "mode": "raw",
@@ -281,17 +247,15 @@
         },
         "url": "{{baseUrl}}/api/students"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Invalid student data is rejected', function () { pm.expect(pm.response.code).to.be.oneOf([400, 422]); });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Invalid student data is rejected', function () { pm.expect(pm.response.code).to.be.oneOf([400, 422]); });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     },
     {
       "name": "13 - Reject Unauthorized Student Access",
@@ -299,77 +263,55 @@
         "method": "GET",
         "url": "{{baseUrl}}/api/student/profile"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Student profile requires authentication', function () { pm.expect(pm.response.code).to.be.oneOf([401, 403]); });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Student profile requires authentication', function () { pm.expect(pm.response.code).to.be.oneOf([401, 403]); });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     },
     {
       "name": "14 - Delete Created Student",
       "request": {
         "method": "DELETE",
-        "header": [
-          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
-        ],
+        "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}],
         "url": "{{baseUrl}}/api/students/{{createdStudentId}}"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Student deletion succeeds', function () { pm.response.to.have.status(200); });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Student deletion succeeds', function () { pm.response.to.have.status(200); });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     },
     {
       "name": "15 - Verify Deleted Student",
       "request": {
         "method": "GET",
-        "header": [
-          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
-        ],
+        "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}],
         "url": "{{baseUrl}}/api/students/{{createdStudentId}}"
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Deleted student is no longer available', function () { pm.expect(pm.response.code).to.be.oneOf([404, 400]); });"
-            ],
-            "type": "text/javascript"
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "exec": [
+            "pm.test('Deleted student is no longer available', function () { pm.expect(pm.response.code).to.be.oneOf([404, 400]); });"
+          ],
+          "type": "text/javascript"
         }
-      ]
+      }]
     }
   ],
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:3002"
-    },
-    {
-      "key": "adminToken",
-      "value": ""
-    },
-    {
-      "key": "createdStudentId",
-      "value": ""
-    },
-    {
-      "key": "newUSN",
-      "value": ""
-    }
+    {"key": "baseUrl", "value": "http://localhost:3002"},
+    {"key": "adminToken", "value": ""},
+    {"key": "createdStudentId", "value": ""},
+    {"key": "newUSN", "value": ""}
   ]
 }
