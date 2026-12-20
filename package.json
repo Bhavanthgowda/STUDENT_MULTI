@@ -2,12 +2,13 @@
 {
   "name": "student-management-multi-environment",
   "version": "1.0.0",
-  "description": "Student Data Management System with DEV, TEST and PROD environments",
+  "description": "Student Data Management System with DEV, TEST and PROD deployment automation",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "newman run tests/Student-API-Tests.json"
+    "test": "newman run tests/Student-API-Tests.json --reporters cli,json --reporter-json-export test-results/newman-results.json",
+    "generate-report": "node scripts/newman-report.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
