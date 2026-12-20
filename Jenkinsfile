@@ -1,71 +1,137 @@
+
 pipeline {
     agent any
-
-    options {
-        timestamps()
-        disableConcurrentBuilds()
-    }
 
     environment {
         IMAGE_NAME = 'student-management'
         NETWORK_NAME = 'student-management-network'
-        ADMIN_USERNAME = 'admin'
-        ADMIN_PASSWORD = 'Admin@123'
-        SESSION_SECRET = 'change-this-demo-secret-before-public-deployment'
     }
 
     stages {
-        stage('Checkout Source Code') {
-            steps { checkout scm }
-        }
 
-        stage('Build Three Environment Images') {
+        stage('Checkout') {
             steps {
-                bat 'docker build -t %IMAGE_NAME%:%BUILD_NUMBER% .'
-                bat 'docker tag %IMAGE_NAME%:%BUILD_NUMBER% %IMAGE_NAME%:dev'
-                bat 'docker tag %IMAGE_NAME%:%BUILD_NUMBER% %IMAGE_NAME%:test'
-                bat 'docker tag %IMAGE_NAME%:%BUILD_NUMBER% %IMAGE_NAME%:prod'
-                bat 'docker network create %NETWORK_NAME% 2>NUL || exit /b 0'
+                checkout scm
             }
         }
 
-        stage('Deploy DEV Environment') {
+        stage('Build Docker Image') {
             steps {
-                bat 'docker rm -f student-dev 2>NUL || exit /b 0'
-                bat 'docker volume create student-dev-data'
-                bat 'docker run -d --name student-dev --network %NETWORK_NAME% -p 3001:3000 -e NODE_ENV=development -e ADMIN_USERNAME=%ADMIN_USERNAME% -e ADMIN_PASSWORD=%ADMIN_PASSWORD% -e SESSION_SECRET=%SESSION_SECRET% -v student-dev-data:/app/data %IMAGE_NAME%:dev'
-                powershell 'for ($i=0; $i -lt 30; $i++) { try { $r=Invoke-RestMethod http://localhost:3001/health -TimeoutSec 2; if ($r.status -eq "UP") { Write-Host "DEV is healthy"; exit 0 } } catch {}; Start-Sleep -Seconds 2 }; throw "DEV health check failed"'
+                script {
+                    sh 'docker build -t student-management:latest .'
+                }
             }
         }
 
-        stage('Prepare TEST Environment') {
+        stage('Create Docker Network') {
             steps {
-                bat 'docker rm -f student-test 2>NUL || exit /b 0'
-                bat 'docker volume rm student-test-data 2>NUL || exit /b 0'
-                bat 'docker volume create student-test-data'
-                bat 'docker run -d --name student-test --network %NETWORK_NAME% -p 3002:3000 -e NODE_ENV=test -e ADMIN_USERNAME=%ADMIN_USERNAME% -e ADMIN_PASSWORD=%ADMIN_PASSWORD% -e SESSION_SECRET=%SESSION_SECRET% -v student-test-data:/app/data %IMAGE_NAME%:test'
-                powershell 'for ($i=0; $i -lt 30; $i++) { try { $r=Invoke-RestMethod http://localhost:3002/health -TimeoutSec 2; if ($r.status -eq "UP") { Write-Host "TEST is healthy"; exit 0 } } catch {}; Start-Sleep -Seconds 2 }; throw "TEST health check failed"'
+                sh '''
+                    docker network inspect ${NETWORK_NAME} >/dev/null 2>&1 ||
+                    docker network create ${NETWORK_NAME}
+                '''
             }
         }
 
-        stage('Run Automated API Tests') {
+        stage('Deploy DEV') {
             steps {
-                bat 'docker exec student-test npm test'
+                sh '''
+                    docker rm -f student-dev || true
+
+                    docker run -d \
+                      --name student-dev \
+                      --network ${NETWORK_NAME} \
+                      -p 3001:3000 \
+                      -e NODE_ENV=development \
+                      -e PORT=3000 \
+                      -e JWT_SECRET=dev_student_secret \
+                      ${IMAGE_NAME}:latest
+
+                    sleep 5
+                    curl --fail http://localhost:3001/api/health
+                '''
             }
         }
 
-        stage('Deploy PROD Environment') {
+        stage('Deploy TEST') {
             steps {
-                bat 'docker rm -f student-prod 2>NUL || exit /b 0'
-                bat 'docker volume create student-prod-data'
-                bat 'docker run -d --name student-prod --network %NETWORK_NAME% -p 3003:3000 -e NODE_ENV=production -e ADMIN_USERNAME=%ADMIN_USERNAME% -e ADMIN_PASSWORD=%ADMIN_PASSWORD% -e SESSION_SECRET=%SESSION_SECRET% -v student-prod-data:/app/data %IMAGE_NAME%:prod'
-                powershell 'for ($i=0; $i -lt 30; $i++) { try { $r=Invoke-RestMethod http://localhost:3003/health -TimeoutSec 2; if ($r.status -eq "UP") { Write-Host "PROD is healthy"; exit 0 } } catch {}; Start-Sleep -Seconds 2 }; throw "PROD health check failed"'
+                sh '''
+                    docker rm -f student-test || true
+
+                    docker run -d \
+                      --name student-test \
+                      --network ${NETWORK_NAME} \
+                      -p 3002:3000 \
+                      -e NODE_ENV=test \
+                      -e PORT=3000 \
+                      -e JWT_SECRET=test_student_secret \
+                      ${IMAGE_NAME}:latest
+
+                    sleep 5
+                    curl --fail http://localhost:3002/api/health
+
+                    mkdir -p test-results
+                '''
+            }
+        }
+
+        stage('Newman API Testing') {
+            steps {
+                sh '''
+                    docker run --rm \
+                      --network ${NETWORK_NAME} \
+                      -v "$WORKSPACE:/workspace" \
+                      -w /workspace \
+                      node:20-alpine \
+                      sh -c "npm install --no-save newman && \
+                      mkdir -p test-results && \
+                      npx newman run tests/Student-API-Tests.json \
+                      --env-var baseUrl=http://student-test:3000 \
+                      --reporters cli,json \
+                      --reporter-json-export test-results/newman-results.json"
+                '''
+            }
+        }
+
+        stage('Generate Test Dashboard Report') {
+            steps {
+                sh '''
+                    node scripts/newman-report.js
+                '''
+            }
+        }
+
+        stage('Deploy PROD') {
+            steps {
+                sh '''
+                    docker rm -f student-prod || true
+
+                    docker run -d \
+                      --name student-prod \
+                      --network ${NETWORK_NAME} \
+                      -p 3003:3000 \
+                      -e NODE_ENV=production \
+                      -e PORT=3000 \
+                      -e JWT_SECRET=prod_student_secret \
+                      ${IMAGE_NAME}:latest
+
+                    sleep 5
+                    curl --fail http://localhost:3003/api/health
+                '''
             }
         }
     }
 
     post {
-        success { echo 'SUCCESS: All three images built, tests passed, and PROD is deployed.' }
-        failure { echo 'FAILED: Pipeline stopped. PROD is not deployed if TEST failed.' }
+        success {
+            echo 'SUCCESS: All tests passed. Production deployment completed.'
+        }
+
+        failure {
+            echo 'FAILURE: Pipeline stopped. Check the failed stage and test report.'
+        }
+
+        always {
+            echo 'Student Management DevOps Pipeline finished.'
+        }
     }
 }
