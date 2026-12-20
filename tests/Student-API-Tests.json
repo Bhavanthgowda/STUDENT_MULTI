@@ -1,0 +1,412 @@
+{
+  "info": {
+    "name": "Student Management Role-Based API Tests",
+    "_postman_id": "e2c1d36a-0e14-4fcb-9a15-202612200001",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Access denied without login",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Unauthenticated request is rejected', () => pm.response.to.have.status(401));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Admin login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"role\":\"admin\",\"username\":\"admin\",\"password\":\"Admin@123\"}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Admin login succeeds', () => pm.response.to.have.status(200));",
+              "pm.test('Role is admin', () => pm.expect(pm.response.json().user.role).to.eql('admin'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Admin lists students",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Admin can list students', () => pm.response.to.have.status(200));",
+              "pm.test('Response contains student array', () => pm.expect(pm.response.json().students).to.be.an('array'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Admin creates student",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Pipeline Test Student\",\"dob\":\"2006-05-10\",\"gender\":\"Male\",\"usn\":\"4VV26CS999\",\"phone\":\"9876543210\",\"email\":\"pipeline@example.com\",\"course\":\"CSE\",\"section\":\"A\",\"marks\":[80,75,70,85],\"attended\":45,\"password\":\"Student@123\"}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Student created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('studentId', pm.response.json().student.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Reject duplicate USN",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Duplicate Student\",\"dob\":\"2006-05-10\",\"gender\":\"Male\",\"usn\":\"4VV26CS999\",\"phone\":\"9876543210\",\"course\":\"CSE\",\"section\":\"A\",\"marks\":[50,50,50,50],\"attended\":40,\"password\":\"Student@123\"}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Duplicate USN rejected', () => pm.response.to.have.status(409));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Reject invalid marks",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Invalid Marks\",\"dob\":\"2006-05-10\",\"gender\":\"Male\",\"usn\":\"4VV26CS998\",\"phone\":\"9876543210\",\"course\":\"CSE\",\"section\":\"A\",\"marks\":[101,50,50,50],\"attended\":40,\"password\":\"Student@123\"}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Marks over 100 rejected', () => pm.response.to.have.status(400));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Reject invalid attendance",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Invalid Attendance\",\"dob\":\"2006-05-10\",\"gender\":\"Male\",\"usn\":\"4VV26CS997\",\"phone\":\"9876543210\",\"course\":\"CSE\",\"section\":\"A\",\"marks\":[50,50,50,50],\"attended\":51,\"password\":\"Student@123\"}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Attendance over 50 rejected', () => pm.response.to.have.status(400));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Reject invalid phone",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Invalid Phone\",\"dob\":\"2006-05-10\",\"gender\":\"Male\",\"usn\":\"4VV26CS996\",\"phone\":\"12345\",\"course\":\"CSE\",\"section\":\"A\",\"marks\":[50,50,50,50],\"attended\":40,\"password\":\"Student@123\"}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Invalid phone rejected', () => pm.response.to.have.status(400));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Student login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"role\":\"student\",\"username\":\"4VV26CS999\",\"password\":\"Student@123\"}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Student login succeeds', () => pm.response.to.have.status(200));",
+              "pm.test('Role is student', () => pm.expect(pm.response.json().user.role).to.eql('student'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Student views own profile",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Student can view own profile', () => pm.response.to.have.status(200));",
+              "pm.test('Profile has four subjects', () => pm.expect(pm.response.json().student.subjects).to.have.length(4));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Student cannot list all students",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Student is forbidden from admin list', () => pm.response.to.have.status(403));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Student cannot update academic marks",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Pipeline Test Student\",\"dob\":\"2006-05-10\",\"gender\":\"Male\",\"usn\":\"4VV26CS999\",\"phone\":\"9876543210\",\"course\":\"CSE\",\"section\":\"A\",\"marks\":[99,99,99,99],\"attended\":50}"
+        },
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Student cannot update academic record', () => pm.response.to.have.status(403));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Student updates permitted personal detail",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"phone\":\"9876543211\"}"
+        },
+        "url": "{{baseUrl}}/api/students/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Student can update own phone', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Admin login again",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"role\":\"admin\",\"username\":\"admin\",\"password\":\"Admin@123\"}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Admin can log in after student session', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Admin critical analytics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/analytics/critical"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Critical analytics available to admin', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Admin deletes test student",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Admin deletes student', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}

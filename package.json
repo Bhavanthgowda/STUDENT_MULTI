@@ -1,0 +1,19 @@
+{
+  "name": "student-management-multi-environment",
+  "version": "2.0.0",
+  "description": "Role-based student management system for a multi-environment DevOps deployment project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "newman run tests/Student-API-Tests.json --env-var baseUrl=http://localhost:3000 --reporters cli,json --reporter-json-export test-results/newman-report.json"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.1.0",
+    "newman": "^6.2.1"
+  }
+}

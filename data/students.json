@@ -1,0 +1,107 @@
+[
+  {
+    "name": "Bhavanth R",
+    "dob": "2007-05-07",
+    "gender": "Male",
+    "usn": "4VV24CS055",
+    "phone": "9986659933",
+    "email": "",
+    "course": "CSE",
+    "section": "A",
+    "subjects": [
+      {
+        "name": "Programming",
+        "marks": 98
+      },
+      {
+        "name": "Database Management Systems",
+        "marks": 95
+      },
+      {
+        "name": "Computer Networks",
+        "marks": 93
+      },
+      {
+        "name": "Operating Systems",
+        "marks": 79
+      }
+    ],
+    "attendance": {
+      "attended": 19,
+      "total": 50
+    },
+    "id": "df1c2aba-fcda-44b6-8bd7-b6fd3136b1ec",
+    "passwordHash": "$2a$10$pqJmYsw8Q6AtI8NuuRt17e5Q.6KtKKPglIX/BleaJUfdVlyyEbsgi",
+    "createdAt": "2026-12-20T16:13:37.948Z"
+  },
+  {
+    "name": "Dhanush Gowda H",
+    "dob": "2005-11-22",
+    "gender": "Male",
+    "usn": "4VV24EC079",
+    "phone": "8898453678",
+    "email": "",
+    "course": "ECE",
+    "section": "A",
+    "subjects": [
+      {
+        "name": "Digital Electronics",
+        "marks": 98
+      },
+      {
+        "name": "Signals and Systems",
+        "marks": 98
+      },
+      {
+        "name": "Analog Circuits",
+        "marks": 75
+      },
+      {
+        "name": "Communication Systems",
+        "marks": 78
+      }
+    ],
+    "attendance": {
+      "attended": 46,
+      "total": 50
+    },
+    "id": "f2bc0c1d-debc-41bf-bdec-9ee18852acdf",
+    "passwordHash": "$2a$10$YEZAF0uSKZh2sKA.7RrRQeeugKAtHmiiQCyWYPpQGaWlhkzuvRCEK",
+    "createdAt": "2026-12-20T16:15:26.081Z"
+  },
+  {
+    "name": "Mohan",
+    "dob": "2005-12-05",
+    "gender": "Male",
+    "usn": "4VV24EE001",
+    "phone": "9987759933",
+    "email": "",
+    "course": "EEE",
+    "section": "A",
+    "subjects": [
+      {
+        "name": "Electrical Machines",
+        "marks": 65
+      },
+      {
+        "name": "Power Systems",
+        "marks": 23
+      },
+      {
+        "name": "Control Systems",
+        "marks": 11
+      },
+      {
+        "name": "Power Electronics",
+        "marks": 76
+      }
+    ],
+    "attendance": {
+      "attended": 0,
+      "total": 50
+    },
+    "id": "db956eab-48e5-4232-a425-e55cc3b25cd9",
+    "passwordHash": "$2a$10$AuFqta6jyuhHqEx8PfuAeu5JMeLPzW/tSyU5xl2tQ/sInq97zbbHO",
+    "createdAt": "2026-12-20T16:16:37.668Z"
+  }
+]
