@@ -58,27 +58,30 @@ pipeline {
         }
 
         stage('Deploy TEST') {
-            steps {
-                bat '''
-                    docker rm -f student-test 2>NUL
+            
+           
+stage('Deploy TEST') {
+    steps {
+        bat '''
+            docker rm -f student-test 2>NUL
 
-                    docker run -d ^
-                      --name student-test ^
-                      --network %NETWORK_NAME% ^
-                      -p 3002:3000 ^
-                      -v student-test-data:/app/data ^
-                      -e NODE_ENV=test ^
-                      -e PORT=3000 ^
-                      -e JWT_SECRET=test_student_secret ^
-                      %IMAGE_NAME%
+            docker run -d ^
+              --name student-test ^
+              --network student-management-network ^
+              -p 3002:3000 ^
+              -v student-test-data:/app/data ^
+              -e NODE_ENV=test ^
+              -e PORT=3000 ^
+              -e JWT_SECRET=test_student_secret ^
+              student-management:latest
 
-                    timeout /t 5 /nobreak
-                    curl.exe --fail http://localhost:3002/api/health
+            powershell -NoProfile -ExecutionPolicy Bypass -Command "$ready = $false; for ($i = 1; $i -le 15; $i++) { try { $r = Invoke-RestMethod -Uri 'http://localhost:3002/api/health' -TimeoutSec 3; if ($r.status -eq 'UP') { Write-Host 'TEST API is ready'; $ready = $true; break } } catch { Write-Host ('Waiting for TEST API: attempt ' + $i) }; Start-Sleep -Seconds 2 }; if (-not $ready) { docker logs student-test; exit 1 }"
 
-                    if not exist test-results mkdir test-results
-                '''
-            }
-        }
+            if not exist test-results mkdir test-results
+        '''
+    }
+}
+
 
         stage('Newman API Testing') {
             steps {
