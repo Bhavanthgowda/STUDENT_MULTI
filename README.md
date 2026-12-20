@@ -1,43 +1,75 @@
-# VVCE Student Management System — Multi-Environment DevOps Project
 
-## Application
-A Node.js + Express role-based student management system. It uses JSON file persistence so the project can run without a database service.
+# Student Data Management System
 
-### Roles
-- **Admin:** create, view, search, update and delete students; manage marks and attendance; view critical students and top performers.
-- **Student:** view their own profile and academic details; update their own name, phone, email and gender; change their password. Students cannot edit USN, department, marks or attendance.
+## Project Overview
 
-### Departments and subjects
-The six departments are CSE, ECE, EEE, CV, MECH and AIML. Each department has four default subject labels in `utils/courses.js`; edit those labels to match the current syllabus.
+A Student Data Management System integrated with a DevOps automation pipeline. The project uses Docker, Jenkins and Newman to automate application deployment and API testing.
 
-### Validation and critical rules
-- Marks: whole numbers from 0 to 100.
-- Attendance: whole number from 0 to 50; total classes is fixed at 50.
-- USN: 10-character VVCE-style format, with branch code matching the selected department.
-- Phone: valid 10-digit Indian mobile number.
-- DOB: valid date, not in the future.
-- Duplicate USN is rejected.
-- A student is critical when attendance is below 75%, any subject mark is below 35, or the four-subject average is below 40.
+## Technologies Used
 
-## Run locally
-1. Install Node.js 22 or later.
-2. Run `npm install`.
-3. Copy `.env.example` to `.env` and change the session secret and admin password.
-4. Run `npm start`.
-5. Open `http://localhost:3000`.
+- Node.js and Express.js
+- HTML, CSS and JavaScript
+- Docker
+- Jenkins
+- Newman
+- Git and GitHub
 
-Default local demo admin: `admin` / `Admin@123`. Change this before sharing or public deployment. Admin creates student accounts and sets their initial passwords.
+## Deployment Environments
 
-## DevOps flow
-GitHub → Jenkins → Docker image build → DEV → TEST → Newman API tests → PROD.
+| Environment | Port | Purpose |
+|---|---:|---|
+| DEV | 3001 | Interface preview |
+| TEST | 3002 | Automated API testing |
+| PROD | 3003 | Functional student management application |
 
-One Docker build is tagged as `student-management:dev`, `student-management:test`, and `student-management:prod`. Jenkins deploys these to host ports 3001, 3002 and 3003. TEST is reset for a clean automated test run. PROD deployment occurs only after Newman succeeds.
+## Main Features
 
-## Jenkins prerequisites
-- Jenkins agent is a Windows machine with Docker Desktop / Docker CLI available.
-- Jenkins job is a Pipeline job connected to this repository, branch `*/main`, script path `Jenkinsfile`.
-- The pipeline uses Windows `bat` and `powershell` steps.
-- For a real deployment, move `ADMIN_PASSWORD` and `SESSION_SECRET` from the Jenkinsfile into Jenkins Credentials and inject them as environment variables.
+### Admin
+- Add, view, edit and delete student records.
+- Search and filter students.
+- View student performance analytics.
+- Identify students requiring academic attention.
 
-## Important demo limitation
-This project uses Express's in-memory session store and JSON-file persistence to keep the DevOps demonstration simple. It is suitable for a college demonstration on one running container per environment, not a multi-replica production service. Use a shared session store and database for a real production deployment.
+### Student
+- Secure student login.
+- View personal details, marks and attendance.
+- Update permitted personal details.
+- Change password.
+
+## Automated Testing
+
+Newman executes the API test collection:
+
+`tests/Student-API-Tests.json`
+
+The test suite includes student authentication, CRUD operations, validation, analytics and authorization checks.
+
+## Running Locally
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the application:
+
+```bash
+npm start
+```
+
+## DevOps Pipeline
+
+1. Checkout source code from GitHub.
+2. Build the Docker image.
+3. Deploy the DEV environment.
+4. Deploy the TEST environment.
+5. Execute automated Newman tests.
+6. Generate the test dashboard report.
+7. Deploy PROD after successful testing.
+
+## Access
+
+- DEV: http://localhost:3001
+- TEST: http://localhost:3002
+- PROD: http://localhost:3003
